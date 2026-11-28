@@ -94,7 +94,7 @@ encrypt_key = no
 string_mask = utf8only
 x509_extensions = req_ext
 
-[ req_distinguished_name ] 
+[ req_distinguished_name ]
 commonName = Common Name (eg, YOUR name)
 commonName_default = "$SUBJECT_CONF"
 UID = A user ID
