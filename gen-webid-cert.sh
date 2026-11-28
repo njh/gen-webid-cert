@@ -71,7 +71,7 @@ ask NAME "Please enter your name: "
 ask WEBID "Please enter your WebID [example: https://www.example.com/foaf.rdf#me]: "
 [ -z "$WEBID" ] && { echo "No WebID given, aborting."; exit 1; }
 
-DEFAULT_SUB=$(echo "WebID for $NAME" | sed "s|/|-|g")
+DEFAULT_SUB=$(printf '%s' "WebID for $NAME" | sed "s|/|-|g")
 
 ask SUBJECT "Please label this certificate [default: $DEFAULT_SUB]: "
 SUBJECT=${SUBJECT:-$DEFAULT_SUB}
@@ -155,24 +155,27 @@ MODULUS=$(openssl rsa -in webid.pem -modulus -noout | awk '{print substr($0,9)}'
 EXPONENT=$(openssl rsa -in webid.pem -text -noout | awk '/Exponent/ { print $2 }')
 NAME_XML=$(xml_escape "$NAME")
 WEBID_XML=$(xml_escape "$WEBID")
-echo
-echo "Upload this RDF/XML to the location of your WebID:"
-echo
-echo "<?xml version=\"1.0\"?>"
-echo "<rdf:RDF"
-echo " xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\""
-echo " xmlns:cert=\"http://www.w3.org/ns/auth/cert#\""
-echo " xmlns:foaf=\"http://xmlns.com/foaf/0.1/\">"
-echo "  <foaf:Person rdf:about=\"$WEBID_XML\">"
-echo "    <foaf:name>$NAME_XML</foaf:name>"
-echo "    <cert:key>"
-echo "      <cert:RSAPublicKey>"
-echo "        <cert:modulus rdf:datatype=\"http://www.w3.org/2001/XMLSchema#hexBinary\">$MODULUS</cert:modulus>"
-echo "        <cert:exponent rdf:datatype=\"http://www.w3.org/2001/XMLSchema#integer\">$EXPONENT</cert:exponent>"
-echo "      </cert:RSAPublicKey>"
-echo "    </cert:key>"
-echo "  </foaf:Person>"
-echo "</rdf:RDF>"
-echo
-echo "Your certificate has been written to webid.pem in the current directory."
-echo
+
+cat <<EOF
+
+Upload this RDF/XML to the location of your WebID:
+
+<?xml version="1.0"?>
+<rdf:RDF
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ xmlns:cert="http://www.w3.org/ns/auth/cert#"
+ xmlns:foaf="http://xmlns.com/foaf/0.1/">
+  <foaf:Person rdf:about="$WEBID_XML">
+    <foaf:name>$NAME_XML</foaf:name>
+    <cert:key>
+      <cert:RSAPublicKey>
+        <cert:modulus rdf:datatype="http://www.w3.org/2001/XMLSchema#hexBinary">$MODULUS</cert:modulus>
+        <cert:exponent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">$EXPONENT</cert:exponent>
+      </cert:RSAPublicKey>
+    </cert:key>
+  </foaf:Person>
+</rdf:RDF>
+
+Your certificate has been written to webid.pem in the current directory.
+
+EOF

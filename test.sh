@@ -117,6 +117,23 @@ assert "[ -e webid.pem ]" "Creates a file called webid.pem"
 assert "echo '$output' | grep -qF '<foaf:name>Tom &amp; Jerry &lt;TJ&gt;</foaf:name>'" "RDF output contains the escaped name"
 assert "echo '$output' | grep -qF '<foaf:Person rdf:about=\"https://example.com/?a=1&amp;b=2#me\">'" "RDF output contains the escaped WebID"
 
+# Clean up any files we created
+rm -f webid.pem webid.p12
+
+# Run the script with a name containing a backslash
+name='Bob \new'
+uri="http://example.com/test#id"
+cn=""
+output="$(printf '%s\n' "$name" "$uri" "$cn" "$genp12" "$addtokeychain" | ./gen-webid-cert.sh 2>&1)"
+result="$?"
+
+# Verify that it worked
+assert "[ '$result' -eq 0 ]" "Script returns status of 0"
+assert "[ -e webid.pem ]" "Creates a file called webid.pem"
+
+assert "openssl x509 -in webid.pem -outform DER | openssl asn1parse -inform DER | grep -F UTF8STRING | grep -qF ':WebID for $name'" "Cert subject contains the backslash"
+assert "printf '%s\n' '$output' | grep -qF '<foaf:name>$name</foaf:name>'" "RDF output contains the backslash"
+
 
 # Clean up any files we created
 rm -f webid.pem webid.p12
