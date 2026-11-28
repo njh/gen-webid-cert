@@ -40,7 +40,6 @@ ask() {
 
 echo "WebID Self-signed Certificate Generator."
 echo "This script will create a certificate and snippet of RDF for you."
-echo "For more information about WebID visit: http://webid.info/"
 echo
 
 # Check that OpenSSL is available

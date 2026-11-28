@@ -4,7 +4,7 @@ gen-webid-cert.sh
 [![Test](https://github.com/njh/gen-webid-cert/actions/workflows/test.yml/badge.svg)](https://github.com/njh/gen-webid-cert/actions/workflows/test.yml)
 
 `gen-webid-cert.sh` is a shell script to create a self-signed certificate for
-use with [WebID](http://webid.info/). A WebID can be used to login to a website
+use with [WebID](https://www.w3.org/2005/Incubator/webid/spec/tls/). A WebID can be used to login to a website
 using a client certificate, along with a FOAF document providing information
 about you.
 
