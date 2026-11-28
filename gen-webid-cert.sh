@@ -43,6 +43,11 @@ conf_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 }
 
+# Escape a value for use in XML text or a double-quoted XML attribute
+xml_escape() {
+  printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'
+}
+
 echo "WebID Self-signed Certificate Generator."
 echo "This script will create a certificate and snippet of RDF for you."
 echo
@@ -148,6 +153,8 @@ command -v security >/dev/null 2>&1 && {
 # Display RDF/XML
 MODULUS=$(openssl rsa -in webid.pem -modulus -noout | awk '{print substr($0,9)}')
 EXPONENT=$(openssl rsa -in webid.pem -text -noout | awk '/Exponent/ { print $2 }')
+NAME_XML=$(xml_escape "$NAME")
+WEBID_XML=$(xml_escape "$WEBID")
 echo
 echo "Upload this RDF/XML to the location of your WebID:"
 echo
@@ -156,8 +163,8 @@ echo "<rdf:RDF"
 echo " xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\""
 echo " xmlns:cert=\"http://www.w3.org/ns/auth/cert#\""
 echo " xmlns:foaf=\"http://xmlns.com/foaf/0.1/\">"
-echo "  <foaf:Person rdf:about=\"$WEBID\">"
-echo "    <foaf:name>$NAME</foaf:name>"
+echo "  <foaf:Person rdf:about=\"$WEBID_XML\">"
+echo "    <foaf:name>$NAME_XML</foaf:name>"
 echo "    <cert:key>"
 echo "      <cert:RSAPublicKey>"
 echo "        <cert:modulus rdf:datatype=\"http://www.w3.org/2001/XMLSchema#hexBinary\">$MODULUS</cert:modulus>"
