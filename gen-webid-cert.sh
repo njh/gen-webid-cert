@@ -78,7 +78,7 @@ default_md = sha256
 default_bits = 2048
 distinguished_name = req_distinguished_name
 encrypt_key = no
-string_mask = nombstr
+string_mask = utf8only
 x509_extensions = req_ext
 
 [ req_distinguished_name ] 
@@ -99,7 +99,7 @@ URI.1="$WEBID"
 EOF
 
 # Create the self-signed certificate as a PEM file
-openssl req -new -batch \
+openssl req -new -batch -utf8 \
   -days 3650 \
   -config "$OPENSSL_CONFIG" \
   -keyout webid.pem \
