@@ -74,7 +74,7 @@ OPENSSL_CONFIG=$(mktemp -q /tmp/webid-openssl-conf.XXXXXXXX) || {
 
 cat <<EOF > "$OPENSSL_CONFIG"
 [ req ]
-default_md = sha1
+default_md = sha256
 default_bits = 2048
 distinguished_name = req_distinguished_name
 encrypt_key = no

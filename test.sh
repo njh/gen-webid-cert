@@ -47,6 +47,8 @@ assert "echo '$output' | grep -Eq '<foaf:name>Test User</foaf:name>'" "RDF outpu
 subject="$(openssl x509 -noout -subject -in webid.pem 2>&1)"
 assert "echo '$subject' | grep -Eq '$name'" "Cert subject contains the user's name"
 
+assert "openssl x509 -noout -text -in webid.pem | grep -q sha256WithRSAEncryption" "Cert is signed using SHA-256"
+
 # Clean up any files we created
 rm -f webid.pem webid.p12
 
