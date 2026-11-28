@@ -6,6 +6,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install ShellCheck
+        run: |
+          if ! command -v shellcheck >/dev/null; then
+            sudo apt update
+            sudo apt install -y shellcheck
+          fi
+          shellcheck --version
+
+      - name: Run ShellCheck
+        run: shellcheck gen-webid-cert.sh test.sh
+
   test:
     name: Test on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -15,7 +33,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Show OpenSSL version
         run: openssl version

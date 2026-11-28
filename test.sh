@@ -2,10 +2,12 @@
 #
 # Test harness to verify that gen-webid-cert.sh is working
 #
+# The check functions below are called indirectly, by assert
+# shellcheck disable=SC2329
 
 
 # Avoid clobbering an existing key/certificate
-if [ -e webid.pem -o -e webid.p12 ]; then
+if [ -e webid.pem ] || [ -e webid.p12 ]; then
     echo >&2 "Error: webid.pem or webid.p12 exists."
     echo >&2 "Please remove before running the test suite."
     exit 1
@@ -15,8 +17,7 @@ fi
 failures=0
 
 assert() {
- eval "${1}"
- if [ $? -eq 0 ]; then
+ if eval "${1}"; then
    echo " ✓ ${2}"
  else
    echo " ✗ ${2}"
@@ -34,7 +35,7 @@ addtokeychain='N'
 
 # Run the script
 input="$name\n$uri\n$cn\n$genp12\n$addtokeychain\n"
-output="$(printf "$input" | ./gen-webid-cert.sh 2>&1)"
+output="$(printf '%b' "$input" | ./gen-webid-cert.sh 2>&1)"
 result="$?"
 
 # Verify that it worked
@@ -52,7 +53,7 @@ rm -f webid.pem webid.p12
 # Run the script with a custom name
 cn="Custom CN"
 input="$name\n$uri\n$cn\n$genp12\n$addtokeychain\n"
-output="$(printf "$input" | ./gen-webid-cert.sh 2>&1)"
+output="$(printf '%b' "$input" | ./gen-webid-cert.sh 2>&1)"
 result="$?"
 
 # Verify that it worked
