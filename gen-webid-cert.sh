@@ -38,6 +38,11 @@ ask() {
   read -r "$1"
 }
 
+# Escape a value for use inside double quotes in an OpenSSL config file
+conf_escape() {
+  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+
 echo "WebID Self-signed Certificate Generator."
 echo "This script will create a certificate and snippet of RDF for you."
 echo
@@ -66,6 +71,9 @@ DEFAULT_SUB=$(echo "WebID for $NAME" | sed "s|/|-|g")
 ask SUBJECT "Please label this certificate [default: $DEFAULT_SUB]: "
 SUBJECT=${SUBJECT:-$DEFAULT_SUB}
 
+SUBJECT_CONF=$(conf_escape "$SUBJECT")
+WEBID_CONF=$(conf_escape "$WEBID")
+
 # Create an OpenSSL configuration file
 OPENSSL_CONFIG=$(mktemp -q /tmp/webid-openssl-conf.XXXXXXXX) || {
     echo >&2 "Could not create temporary OpenSSL config file. Aborting."
@@ -83,9 +91,9 @@ x509_extensions = req_ext
 
 [ req_distinguished_name ] 
 commonName = Common Name (eg, YOUR name)
-commonName_default = $SUBJECT
+commonName_default = "$SUBJECT_CONF"
 UID = A user ID
-UID_default="$WEBID"
+UID_default = "$WEBID_CONF"
 
 [ req_ext ]
 subjectKeyIdentifier = hash
@@ -95,7 +103,7 @@ extendedKeyUsage = clientAuth
 nsCertType = client
 
 [ subject_alt ]
-URI.1="$WEBID"
+URI.1 = "$WEBID_CONF"
 EOF
 
 # Create the self-signed certificate as a PEM file

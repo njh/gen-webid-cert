@@ -83,6 +83,22 @@ assert "[ -e webid.pem ]" "Creates a file called webid.pem"
 
 assert "openssl x509 -in webid.pem -outform DER | openssl asn1parse -inform DER | grep -F UTF8STRING | grep -qF ':WebID for $name'" "Cert subject contains the name as UTF-8"
 
+# Clean up any files we created
+rm -f webid.pem webid.p12
+
+# Run the script with a name containing characters special to OpenSSL config files
+name="Bob \"Builder\" \$mith #1"
+cn=""
+input="$name\n$uri\n$cn\n$genp12\n$addtokeychain\n"
+output="$(printf '%b' "$input" | ./gen-webid-cert.sh 2>&1)"
+result="$?"
+
+# Verify that it worked
+assert "[ '$result' -eq 0 ]" "Script returns status of 0"
+assert "[ -e webid.pem ]" "Creates a file called webid.pem"
+
+assert "openssl x509 -in webid.pem -outform DER | openssl asn1parse -inform DER | grep -F UTF8STRING | grep -qF ':WebID for $name'" "Cert subject contains the full name"
+
 
 # Clean up any files we created
 rm -f webid.pem webid.p12
