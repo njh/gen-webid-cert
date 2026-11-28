@@ -67,9 +67,9 @@ fi
 
 # Ask for certificate details
 ask NAME "Please enter your name: "
-[ -z "$NAME" ] && { echo "No name given, aborting."; exit 1; }
+[ -z "$NAME" ] && { echo >&2 "No name given, aborting."; exit 1; }
 ask WEBID "Please enter your WebID [example: https://www.example.com/foaf.rdf#me]: "
-[ -z "$WEBID" ] && { echo "No WebID given, aborting."; exit 1; }
+[ -z "$WEBID" ] && { echo >&2 "No WebID given, aborting."; exit 1; }
 
 DEFAULT_SUB=$(printf '%s' "WebID for $NAME" | sed "s|/|-|g")
 

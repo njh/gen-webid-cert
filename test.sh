@@ -134,6 +134,20 @@ assert "[ -e webid.pem ]" "Creates a file called webid.pem"
 assert "openssl x509 -in webid.pem -outform DER | openssl asn1parse -inform DER | grep -F UTF8STRING | grep -qF ':WebID for $name'" "Cert subject contains the backslash"
 assert "printf '%s\n' '$output' | grep -qF '<foaf:name>$name</foaf:name>'" "RDF output contains the backslash"
 
+# Clean up any files we created
+rm -f webid.pem webid.p12
+
+# Check that a missing name or WebID is reported as an error on stderr
+errors="$(printf '\n' | ./gen-webid-cert.sh 2>&1 >/dev/null)"
+result="$?"
+assert "[ '$result' -ne 0 ]" "Fails when no name is given"
+assert "echo '$errors' | grep -qF 'No name given'" "Reports a missing name on stderr"
+
+errors="$(printf 'Test User\n\n' | ./gen-webid-cert.sh 2>&1 >/dev/null)"
+result="$?"
+assert "[ '$result' -ne 0 ]" "Fails when no WebID is given"
+assert "echo '$errors' | grep -qF 'No WebID given'" "Reports a missing WebID on stderr"
+
 
 # Clean up any files we created
 rm -f webid.pem webid.p12
